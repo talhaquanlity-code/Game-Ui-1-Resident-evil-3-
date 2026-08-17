@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resident Evil 3 Remake - Main Menu UI</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Fonts matching RE3 UI aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+</head>
+
+
+<style>
+    /* ==========================================================================
+   RE3 REMAKE MAIN MENU UI STYLES
+   ========================================================================== */
+
+:root {
+  --font-primary: 'Rajdhani', 'Oswald', sans-serif;
+  --color-active: #ffffff;
+  --color-inactive: rgba(200, 210, 220, 0.38);
+  --color-accent-blue: #78d2ff;
+  --color-accent-red: #d32f2f;
+  --glow-blue: rgba(120, 210, 255, 0.65);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #050508;
+  font-family: var(--font-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Background & Overlay Layering
+   -------------------------------------------------------------------------- */
+.video-background-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+#bg-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.re3-ui-layer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* CRT Scanlines Effect */
+.scanlines {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255,255,255,0),
+    rgba(255,255,255,0) 50%,
+    rgba(0, 0, 0, 0.3) 50%,
+    rgba(0, 0, 0, 0.3)
+  );
+  background-size: 100% 4px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Screen Vignette Shadow */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(0,0,0,0) 40%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Menu Container Layout
+   -------------------------------------------------------------------------- */
+.menu-container {
+  position: absolute;
+  inset: 0;
+  padding: 6vh 7vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: auto;
+}
+
+/* RE3 Game Logo Styling */
+.game-logo {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  letter-spacing: 0.25em;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 10px rgba(0,0,0,0.8));
+}
+
+.logo-main {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #e5e5e5;
+  text-transform: uppercase;
+}
+
+.logo-num {
+  font-size: 2.8rem;
+  font-weight: 700;
+  color: var(--color-accent-blue);
+  text-shadow: 0 0 12px var(--glow-blue);
+}
+
+/* --------------------------------------------------------------------------
+   Menu Item List & Sliding Indicator
+   -------------------------------------------------------------------------- */
+.menu-wrapper {
+  position: relative;
+  margin-top: auto;
+  margin-bottom: auto;
+  padding-left: 24px;
+}
+
+/* RE3 Sliding Accent Line */
+.selection-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 38px;
+  background: var(--color-accent-blue);
+  box-shadow: 0 0 12px var(--color-accent-blue), 0 0 24px var(--glow-blue);
+  transition: transform 0.22s cubic-bezier(0.1, 0.8, 0.25, 1), height 0.2s ease;
+  will-change: transform;
+}
+
+.menu-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.menu-item {
+  position: relative;
+  cursor: pointer;
+  padding: 4px 0;
+  width: fit-content;
+}
+
+.item-text {
+  display: inline-block;
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-inactive);
+  transition: color 0.2s ease, transform 0.25s cubic-bezier(0.1, 0.8, 0.25, 1), text-shadow 0.2s ease;
+}
+
+/* Active / Selected Hover State */
+.menu-item.active .item-text {
+  color: var(--color-active);
+  transform: translateX(18px);
+  text-shadow: 
+    0 0 10px rgba(255, 255, 255, 0.8),
+    0 0 20px var(--glow-blue),
+    2px 0 1px rgba(211, 47, 47, 0.5),
+    -2px 0 1px rgba(120, 210, 255, 0.5);
+  animation: textGlitch 0.15s ease forwards;
+}
+
+/* --------------------------------------------------------------------------
+   Description Box & Footer Hints
+   -------------------------------------------------------------------------- */
+.description-bar {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 16px;
+  width: 45%;
+  min-width: 320px;
+}
+
+.description-bar p {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(220, 230, 240, 0.7);
+  text-transform: uppercase;
+  min-height: 1.5em;
+  animation: fadeIn 0.3s ease;
+}
+
+.control-hints {
+  position: absolute;
+  bottom: 6vh;
+  right: 7vw;
+  display: flex;
+  gap: 20px;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+kbd {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 2px 6px;
+  border-radius: 2px;
+  color: #fff;
+  font-family: inherit;
+  margin: 0 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Animations
+   -------------------------------------------------------------------------- */
+@keyframes textGlitch {
+  0% { transform: translateX(18px) skewX(0deg); }
+  30% { transform: translateX(22px) skewX(-6deg); }
+  60% { transform: translateX(16px) skewX(4deg); }
+  100% { transform: translateX(18px) skewX(0deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive Scaling */
+@media (max-height: 720px) {
+  .logo-main { font-size: 1.5rem; }
+  .logo-num { font-size: 2rem; }
+  .item-text { font-size: 1.75rem; }
+  .selection-indicator { height: 30px; }
+}
+</style>
+<body>
+
+  <!-- BACKGROUND VIDEO CONTAINER (Insert your video element here) -->
+  <div class="video-background-wrapper">
+    <!-- Example video tag placement: -->
+    <!-- <video autoplay muted loop id="bg-video"><source src="your-re3-bg.mp4" type="video/mp4"></video> -->
+  </div>
+
+  <!-- UI OVERLAY -->
+  <div class="re3-ui-layer">
+    <!-- Visual Screen FX -->
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+
+    <!-- Main Menu Layout -->
+    <div class="menu-container">
+      
+      <!-- RE3 Logo Header -->
+      <div class="game-logo">
+        <span class="logo-main">RESIDENT EVIL</span>
+        <span class="logo-num">3</span>
+      </div>
+
+      <!-- Menu Items List & Slider -->
+      <div class="menu-wrapper">
+        <!-- Sliding Highlight Line -->
+        <div class="selection-indicator" id="indicator"></div>
+
+        <ul class="menu-list" id="menuList">
+          <li class="menu-item active" data-desc="Continue your nightmare from the last auto-save point.">
+            <span class="item-text">CONTINUE</span>
+          </li>
+          <li class="menu-item" data-desc="Begin a new campaign. Difficulty settings will follow.">
+            <span class="item-text">NEW GAME</span>
+          </li>
+          <li class="menu-item" data-desc="Load a previously saved game from a manual save slot.">
+            <span class="item-text">LOAD GAME</span>
+          </li>
+          <li class="menu-item" data-desc="Adjust display, audio, control layouts, and gameplay options.">
+            <span class="item-text">OPTIONS</span>
+          </li>
+          <li class="menu-item" data-desc="View unlocked concept art, character models, and special records.">
+            <span class="item-text">BONUSES</span>
+          </li>
+          <li class="menu-item" data-desc="Exit game and return to desktop.">
+            <span class="item-text">QUIT GAME</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Item Description Footer -->
+      <div class="description-bar">
+        <p id="menuDesc">Continue your nightmare from the last auto-save point.</p>
+      </div>
+
+      <!-- Control Hints (Bottom Right) -->
+      <div class="control-hints">
+        <span><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd> SELECT</span>
+        <span><kbd>ENTER</kbd> CONFIRM</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script>/* ==========================================================================
+   RE3 REMAKE MAIN MENU INTERACTION & LOGIC
+   ========================================================================== */
+
+document.addEventListener('DOMContentLoaded', () => {
+  const menuItems = document.querySelectorAll('.menu-item');
+  const indicator = document.getElementById('indicator');
+  const menuDesc = document.getElementById('menuDesc');
+  let currentIndex = 0;
+
+  // Initialize Web Audio API for menu sound generation (Zero asset dependencies)
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playUiSound(type = 'nav') {
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'nav') {
+      // Crisp metallic RE-style tick
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime); // A5
+      osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.05);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.05);
+    } else if (type === 'select') {
+      // RE3 Confirmation thud / high glitch
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.15);
+    }
+  }
+
+  // Update slider position & active states
+  function updateMenu(index, playSound = true) {
+    if (index < 0) index = menuItems.length - 1;
+    if (index >= menuItems.length) index = 0;
+
+    if (playSound && index !== currentIndex) {
+      playUiSound('nav');
+    }
+
+    currentIndex = index;
+
+    menuItems.forEach((item, idx) => {
+      if (idx === currentIndex) {
+        item.classList.add('active');
+        
+        // Reposition sliding accent line indicator
+        const itemRect = item.getBoundingClientRect();
+        const parentRect = item.parentElement.getBoundingClientRect();
+        const topOffset = itemRect.top - parentRect.top;
+
+        indicator.style.transform = `translateY(${topOffset}px)`;
+        indicator.style.height = `${itemRect.height - 8}px`;
+
+        // Update description text with subtle fade effect
+        const descText = item.getAttribute('data-desc');
+        menuDesc.style.animation = 'none';
+        menuDesc.offsetHeight; // Trigger reflow
+        menuDesc.textContent = descText;
+        menuDesc.style.animation = 'fadeIn 0.25s ease';
+      } else {
+        item.classList.remove('active');
+      }
+    });
+  }
+
+  // Handle Menu Item Selection/Click
+  function selectMenuItem(index) {
+    playUiSound('select');
+    const selectedItem = menuItems[index].querySelector('.item-text').textContent;
+    console.log(`[RE3 UI] Selected: ${selectedItem}`);
+    
+    // Add custom navigation logic here (e.g. switch submenus or launch game)
+  }
+
+  // Event Listeners: Mouse Interactions
+  menuItems.forEach((item, index) => {
+    item.addEventListener('mouseenter', () => {
+      updateMenu(index);
+    });
+
+    item.addEventListener('click', () => {
+      selectMenuItem(index);
+    });
+  });
+
+  // Event Listeners: Keyboard Controls (W/S & Arrow Keys)
+  document.addEventListener('keydown', (e) => {
+    switch (e.key) {
+      case 'ArrowUp':
+      case 'w':
+      case 'W':
+        updateMenu(currentIndex - 1);
+        break;
+      case 'ArrowDown':
+      case 's':
+      case 'S':
+        updateMenu(currentIndex + 1);
+        break;
+      case 'Enter':
+      case ' ':
+        selectMenuItem(currentIndex);
+        break;
+    }
+  });
+
+  // Initial load alignment
+  setTimeout(() => {
+    updateMenu(0, false);
+  }, 100);
+});</script>
+</body>
+</html>
